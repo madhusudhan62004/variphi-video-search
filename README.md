@@ -67,7 +67,7 @@ Video File(s)
 ### 1. Clone & create environment
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/variphi-video-search.git
+git clone https://github.com/madhusudhan62004/variphi-video-search.git
 cd variphi-video-search
 python -m venv venv
 
