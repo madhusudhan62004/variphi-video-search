@@ -1,0 +1,12 @@
+{
+  "total_videos": 1,
+  "total_frames_indexed": 28,
+  "total_video_seconds": 27.0,
+  "sample_time_s": 84.44,
+  "embed_time_s": 2.41,
+  "frames_per_sec": 11.6,
+  "peak_memory_mb": 354.0,
+  "device": "cpu",
+  "embedding_dim": 512,
+  "index_path": "C:\\Users\\maddy\\OneDrive\\Desktop\\variphi-video-search\\index"
+}

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Variphi · Video Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050a;
+  --bg2:#0d0d18;
+  --bg3:#12121f;
+  --bg4:#1a1a2e;
+  --border:#1e1e35;
+  --border2:#2d2d50;
+  --accent:#7c6dfa;
+  --accent2:#a78bfa;
+  --accent3:#06d6a0;
+  --gold:#f59e0b;
+  --text:#e8e8f0;
+  --text2:#9090b0;
+  --text3:#50507a;
+  --red:#f43f5e;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+  --r:10px;
+  --r2:6px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+
+/* ── Animated gradient background ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(124,109,250,0.12) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 110%,rgba(6,214,160,0.07) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── Layout ── */
+.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 28px}
+
+/* ── Header ── */
+header{
+  padding:20px 0 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+  box-shadow:0 0 20px rgba(124,109,250,0.4);
+}
+.brand-name{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.brand-sub{font-size:11px;color:var(--text3);margin-top:1px;font-family:var(--mono)}
+.status{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:100px;padding:6px 14px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:all .3s}
+.dot.live{background:var(--accent3);box-shadow:0 0 8px var(--accent3)}
+.dot.dead{background:var(--red)}
+#statusText{font-family:var(--mono);font-size:11px;color:var(--text2)}
+
+/* ── Hero search ── */
+.hero{padding:48px 0 32px;text-align:center}
+.hero-title{
+  font-size:clamp(28px,4vw,48px);font-weight:700;
+  letter-spacing:-.03em;line-height:1.1;
+  background:linear-gradient(135deg,#fff 0%,var(--accent2) 50%,var(--accent3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;
+}
+.hero-sub{font-size:15px;color:var(--text2);font-weight:400;margin-bottom:36px}
+
+/* Search box */
+.search-box{
+  max-width:780px;margin:0 auto;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:16px;padding:6px 6px 6px 20px;
+  display:flex;align-items:center;gap:10px;
+  transition:border-color .2s,box-shadow .2s;
+  box-shadow:0 4px 40px rgba(0,0,0,.4);
+}
+.search-box:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(124,109,250,.15),0 4px 40px rgba(0,0,0,.4);
+}
+.search-icon{color:var(--text3);font-size:20px;flex-shrink:0;line-height:1}
+#queryInput{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:var(--sans);font-size:16px;
+  padding:10px 0;
+}
+#queryInput::placeholder{color:var(--text3)}
+.search-btn{
+  height:48px;padding:0 28px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:11px;color:#fff;
+  font-family:var(--sans);font-size:14px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:opacity .15s,transform .1s,box-shadow .2s;
+  box-shadow:0 2px 16px rgba(124,109,250,.4);
+}
+.search-btn:hover{opacity:.9;box-shadow:0 4px 24px rgba(124,109,250,.5)}
+.search-btn:active{transform:scale(.97)}
+.search-btn:disabled{opacity:.4;cursor:default;transform:none}
+
+/* Chips */
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chip{
+  height:32px;padding:0 14px;border-radius:100px;
+  border:1px solid var(--border2);background:transparent;
+  color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .15s;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(124,109,250,.08)}
+
+/* Filters row */
+.filters{
+  max-width:780px;margin:16px auto 0;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+}
+.filter-group{display:flex;align-items:center;gap:8px}
+.filter-label{font-size:11px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.filter-input{
+  height:36px;background:var(--bg4);border:1px solid var(--border);
+  border-radius:var(--r2);color:var(--text);font-family:var(--mono);font-size:12px;
+  padding:0 10px;width:110px;outline:none;transition:border-color .15s;
+}
+.filter-input::placeholder{color:var(--text3)}
+.filter-input:focus{border-color:var(--border2)}
+.topk-input{width:60px}
+.divider{width:1px;height:20px;background:var(--border);margin:0 4px}
+
+/* Error */
+.error-banner{
+  background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);
+  border-radius:var(--r2);padding:10px 16px;
+  font-family:var(--mono);font-size:12px;color:var(--red);
+  margin:16px auto;max-width:780px;display:none;
+}
+
+/* ── Results section ── */
+.results-section{padding:24px 0 60px}
+
+/* Meta bar */
+.meta-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px;
+  flex-wrap:wrap;gap:10px;min-height:48px;
+}
+.meta-left{font-size:13px;color:var(--text2)}
+.meta-left strong{color:var(--text);font-weight:600}
+.latency-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:100px;padding:4px 10px;
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+}
+.pill span{color:var(--accent3);font-weight:600}
+
+/* Grid */
+.results-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:20px;
+}
+
+/* Card */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  animation:cardIn .4s ease both;
+  cursor:default;
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(20px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.card:hover{
+  border-color:var(--border2);
+  transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 1px rgba(124,109,250,.1);
+}
+.card-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg4);overflow:hidden}
+.card-thumb{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card:hover .card-thumb{transform:scale(1.04)}
+.card-thumb-placeholder{
+  width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;color:var(--text3);font-size:36px;
+}
+/* Rank badge */
+.rank-badge{
+  position:absolute;top:10px;left:10px;
+  background:rgba(5,5,10,.75);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:6px;padding:3px 8px;
+  font-family:var(--mono);font-size:11px;color:var(--text2);
+  font-weight:600;
+}
+.rank-badge.top{border-color:rgba(245,158,11,.4);color:var(--gold)}
+/* Timestamp overlay */
+.ts-overlay{
+  position:absolute;bottom:10px;right:10px;
+  background:rgba(5,5,10,.8);backdrop-filter:blur(6px);
+  border-radius:6px;padding:4px 10px;
+  font-family:var(--mono);font-size:13px;font-weight:600;color:#fff;
+  border:1px solid rgba(255,255,255,.1);
+}
+/* Scene badge */
+.scene-badge{
+  position:absolute;bottom:10px;left:10px;
+  background:rgba(6,214,160,.15);border:1px solid rgba(6,214,160,.3);
+  border-radius:4px;padding:2px 8px;
+  font-family:var(--mono);font-size:9px;color:var(--accent3);
+  text-transform:uppercase;letter-spacing:.06em;
+}
+/* Card body */
+.card-body{padding:14px 16px 16px}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card-file{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+/* Score */
+.score-wrap{text-align:right;flex-shrink:0}
+.score-num{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent2)}
+.score-bar-bg{height:4px;width:72px;background:var(--bg4);border-radius:2px;margin-top:5px;overflow:hidden}
+.score-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+
+/* ── States ── */
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;gap:20px}
+.spinner{
+  width:40px;height:40px;border-radius:50%;
+  border:2px solid var(--border2);border-top-color:var(--accent);
+  animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner-label{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.15em;text-transform:uppercase;animation:blink 1.4s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;gap:12px}
+.empty-icon{font-size:48px;opacity:.2}
+.empty-title{font-size:16px;font-weight:600;color:var(--text2)}
+.empty-sub{font-size:13px;color:var(--text3)}
+
+/* ── Footer ── */
+footer{
+  border-top:1px solid var(--border);padding:16px 0;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:10px;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.1em;
+}
+
+@media(max-width:640px){
+  .hero{padding:32px 0 24px}
+  .chips{display:none}
+  .results-grid{grid-template-columns:1fr}
+  .filters{justify-content:flex-start}
+  header{flex-direction:column;align-items:flex-start;gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">⌕</div>
+    <div>
+      <div class="brand-name">Variphi</div>
+      <div class="brand-sub">video-search-engine v1.0</div>
+    </div>
+  </div>
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <span id="statusText">checking...</span>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1 class="hero-title">Search Video With Natural Language</h1>
+  <p class="hero-sub">Describe what you're looking for — any moment, any object, any scene</p>
+
+  <div class="search-box">
+    <div class="search-icon">⌕</div>
+    <input type="text" id="queryInput" placeholder='e.g. "person near entrance" or "outdoor scene after 00:01:00"' autocomplete="off"/>
+    <button class="search-btn" id="searchBtn" onclick="runSearch()">Search</button>
+  </div>
+
+  <div class="chips">
+    <button class="chip" onclick="setQ('person near the entrance carrying a bag')">🎒 Person with bag</button>
+    <button class="chip" onclick="setQ('two people talking')">💬 Conversation</button>
+    <button class="chip" onclick="setQ('outdoor scene')">🌿 Outdoor</button>
+    <button class="chip" onclick="setQ('empty room')">🏠 Empty room</button>
+    <button class="chip" onclick="setQ('unusual activity')">⚠️ Anomaly</button>
+    <button class="chip" onclick="setQ('vehicle')">🚗 Vehicle</button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <span class="filter-label">From</span>
+      <input class="filter-input" type="text" id="startTime" placeholder="HH:MM:SS"/>
+    </div>
+    <div class="divider"></div>
+    <div class="filter-group">
+      <span class="filter-label">To</span>
+      <input class="filter-input" type="text" id="endTime" placeholder="HH:MM:SS"/>
+    </div>
+    <div class="divider"></div>
+    <div class="filter-group">
+      <span class="filter-label">Top-K</span>
+      <input class="filter-input topk-input" type="number" id="topK" value="10" min="1" max="50"/>
+    </div>
+  </div>
+
+  <div class="error-banner" id="errorBanner"></div>
+</section>
+
+<!-- Results -->
+<section class="results-section">
+  <div class="meta-bar" id="metaBar" style="display:none">
+    <div class="meta-left" id="metaLeft"></div>
+    <div class="latency-pills" id="latencyPills"></div>
+  </div>
+  <div id="resultsContainer">
+    <div class="empty">
+      <div class="empty-icon">◈</div>
+      <div class="empty-title">Ready to search</div>
+      <div class="empty-sub">Type a query above and press Search</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Variphi · Intelligent Video Search</span>
+  <span id="footerInfo">—</span>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+const API = '';
+
+// ── Health check ──────────────────────────────────────────────────────────────
+async function ping() {
+  try {
+    const r = await fetch(`${API}/health`);
+    const d = await r.json();
+    const dot = document.getElementById('dot');
+    const st  = document.getElementById('statusText');
+    if (d.index_loaded) {
+      dot.className = 'dot live';
+      st.textContent = `${d.total_vectors.toLocaleString()} vectors loaded`;
+      document.getElementById('footerInfo').textContent =
+        `${d.total_frames} frames indexed`;
+    } else {
+      dot.className = 'dot dead';
+      st.textContent = 'index not loaded';
+    }
+  } catch {
+    document.getElementById('dot').className = 'dot dead';
+    document.getElementById('statusText').textContent = 'server offline';
+  }
+}
+ping();
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function setQ(q) {
+  document.getElementById('queryInput').value = q;
+  document.getElementById('queryInput').focus();
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sec2hms(s) {
+  const h = Math.floor(s/3600).toString().padStart(2,'0');
+  const m = Math.floor((s%3600)/60).toString().padStart(2,'0');
+  const sec = Math.floor(s%60).toString().padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────
+async function runSearch() {
+  const query = document.getElementById('queryInput').value.trim();
+  if (!query) return;
+
+  // hide error, show spinner
+  document.getElementById('errorBanner').style.display = 'none';
+  document.getElementById('metaBar').style.display = 'none';
+  document.getElementById('resultsContainer').innerHTML = `
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div class="spinner-label">Searching index</div>
+    </div>`;
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true; btn.textContent = 'Searching…';
+
+  const payload = {
+    query,
+    top_k:      parseInt(document.getElementById('topK').value) || 10,
+    start_time: document.getElementById('startTime').value || null,
+    end_time:   document.getElementById('endTime').value   || null,
+  };
+
+  const t0 = performance.now();
+  try {
+    const resp = await fetch(`${API}/search`, {
+      method:  'POST',
+      headers: {'Content-Type':'application/json'},
+      body:    JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({detail: resp.statusText}));
+      throw new Error(err.detail || resp.statusText);
+    }
+    const data    = await resp.json();
+    const elapsed = Math.round(performance.now() - t0);
+    render(data, elapsed);
+  } catch (e) {
+    const banner = document.getElementById('errorBanner');
+    banner.textContent = `Error: ${e.message}`;
+    banner.style.display = 'block';
+    document.getElementById('resultsContainer').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">✕</div>
+        <div class="empty-title">Search failed</div>
+        <div class="empty-sub">${esc(e.message)}</div>
+      </div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Search';
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render(data, elapsedMs) {
+  const results = data.results || [];
+  const metaBar = document.getElementById('metaBar');
+  metaBar.style.display = 'flex';
+
+  // Meta left
+  const tf = data.temporal_filter || {};
+  let filterNote = '';
+  if (tf.start_sec != null || tf.end_sec != null) {
+    const s = tf.start_sec != null ? sec2hms(tf.start_sec) : '—';
+    const e = tf.end_sec   != null ? sec2hms(tf.end_sec)   : '—';
+    filterNote = ` &nbsp;·&nbsp; <span style="color:var(--accent3)">${s} → ${e}</span>`;
+  }
+  const q = esc(data.effective_query || data.query);
+  document.getElementById('metaLeft').innerHTML =
+    results.length === 0
+      ? `No results for <strong>"${q}"</strong>`
+      : `<strong>${results.length}</strong> results for <strong>"${q}"</strong>${filterNote}`;
+
+  // Latency pills
+  const first = results[0] || {};
+  document.getElementById('latencyPills').innerHTML = `
+    <div class="pill">Total <span>${elapsedMs}ms</span></div>
+    ${first.latency_embed_ms != null ? `<div class="pill">Embed <span>${first.latency_embed_ms}ms</span></div>` : ''}
+    ${first.latency_ann_ms   != null ? `<div class="pill">ANN <span>${first.latency_ann_ms}ms</span></div>` : ''}
+  `;
+
+  if (results.length === 0) {
+    document.getElementById('resultsContainer').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">◈</div>
+        <div class="empty-title">No matches found</div>
+        <div class="empty-sub">Try a different query or remove time filters</div>
+      </div>`;
+    return;
+  }
+
+  const maxScore = Math.max(...results.map(r => r.score), 0.01);
+
+  const cards = results.map((r, i) => {
+    const pct  = Math.round((r.score / maxScore) * 100);
+    const file = (r.video_path || '').split(/[/\\]/).pop();
+    const isTop = i < 3;
+
+    const thumb = r.thumbnail_b64
+      ? `<img class="card-thumb" src="data:image/jpeg;base64,${r.thumbnail_b64}" alt="frame" loading="lazy"/>`
+      : `<div class="card-thumb-placeholder">◈</div>`;
+
+    const sceneBadge = r.is_scene_change
+      ? `<div class="scene-badge">scene cut</div>` : '';
+
+    return `
+      <div class="card" style="animation-delay:${i * 0.05}s">
+        <div class="card-thumb-wrap">
+          ${thumb}
+          <div class="rank-badge ${isTop ? 'top' : ''}">#${r.rank}</div>
+          <div class="ts-overlay">${esc(r.timestamp)}</div>
+          ${sceneBadge}
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-file" title="${esc(r.video_path)}">${esc(file)}</div>
+            <div class="score-wrap">
+              <div class="score-num">${(r.score * 100).toFixed(1)}%</div>
+              <div class="score-bar-bg">
+                <div class="score-bar" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('resultsContainer').innerHTML =
+    `<div class="results-grid">${cards}</div>`;
+}
+
+// Enter key
+document.getElementById('queryInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runSearch();
+});
+</script>
+</body>
+</html>

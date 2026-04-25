@@ -1,0 +1,33 @@
+{
+  "query": "person near the entrance carrying a bag",
+  "timestamp": "20240101_120000",
+  "results": [
+    {
+      "rank": 1,
+      "query": "person near the entrance carrying a bag",
+      "timestamp": "00:02:14",
+      "timestamp_sec": 134.0,
+      "score": 0.3241,
+      "frame_path": "index/frames/clip_f0003350.jpg",
+      "video_path": "videos/clip.mp4"
+    },
+    {
+      "rank": 2,
+      "query": "person near the entrance carrying a bag",
+      "timestamp": "00:05:42",
+      "timestamp_sec": 342.0,
+      "score": 0.3108,
+      "frame_path": "index/frames/clip_f0008550.jpg",
+      "video_path": "videos/clip.mp4"
+    },
+    {
+      "rank": 3,
+      "query": "person near the entrance carrying a bag",
+      "timestamp": "00:08:01",
+      "timestamp_sec": 481.0,
+      "score": 0.2977,
+      "frame_path": "index/frames/clip_f0012025.jpg",
+      "video_path": "videos/clip.mp4"
+    }
+  ]
+}
